@@ -28,3 +28,7 @@ class User(Base):
     )
 
     role = relationship("UserRole", back_populates="users")
+    # hostels = relationship("Hostel", back_populates="owner")
+    # User
+    hostels = relationship("Hostel", back_populates="owner")
+

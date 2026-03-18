@@ -1,15 +1,32 @@
 from passlib.context import CryptContext
-from fastapi import HTTPException, status
+from fastapi import HTTPException
+from jose import jwt
+from datetime import datetime, timedelta
+import re
 
+
+# -------------------------
+# Password Hashing Config
+# -------------------------
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 BCRYPT_MAX_LENGTH = 72
 
-import re
 
+# -------------------------
+# JWT Config
+# -------------------------
+SECRET_KEY = "secretkey123"
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60
+
+
+# -------------------------
+# Password Validation
+# -------------------------
 def validate_password(password: str):
 
-    if len(password.encode("utf-8")) > 72:
+    if len(password.encode("utf-8")) > BCRYPT_MAX_LENGTH:
         raise HTTPException(
             status_code=400,
             detail="Password must be 72 characters or fewer."
@@ -34,11 +51,36 @@ def validate_password(password: str):
         )
 
 
+# -------------------------
+# Hash Password
+# -------------------------
 def hash_password(password: str):
+
     validate_password(password)
+
     return pwd_context.hash(password)
 
 
+# -------------------------
+# Verify Password
+# -------------------------
 def verify_password(plain_password: str, hashed_password: str):
-    validate_password(plain_password)
+
+    # DO NOT validate here
     return pwd_context.verify(plain_password, hashed_password)
+
+
+# -------------------------
+# Create JWT Token
+# -------------------------
+def create_access_token(data: dict):
+
+    to_encode = data.copy()
+
+    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+
+    to_encode.update({"exp": expire})
+
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+    return encoded_jwt

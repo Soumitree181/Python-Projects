@@ -19,8 +19,7 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
 from app.database.base import Base
-from app.models import user
-from app.models import user_role
+from app.models import user, user_role, hostel,room, bed
 
 target_metadata = Base.metadata
 
